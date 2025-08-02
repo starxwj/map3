@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>茶马古道三大主线对比图</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background: linear-gradient(to bottom, #fdf6e3, #e0c9a6);
+      font-family: 'FZYaSongS-B-GB', 'STKaiti', serif;
+      color: #5e3f1b;
+    }
+    .container {
+      width: 90%;
+      margin: 40px auto;
+      border: 8px solid #c8a165;
+      border-radius: 12px;
+      background: #fffaf3;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.15);
+      padding: 20px;
+    }
+    h2 {
+      text-align: center;
+      font-size: 28px;
+      color: #6b3e1e;
+      margin-bottom: 30px;
+      border-bottom: 2px solid #c8a165;
+      padding-bottom: 10px;
+    }
+    .chart-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+    }
+    .chart {
+      width: 45%;
+      height: 400px;
+      margin: 20px 0;
+    }
+    @media (max-width: 768px) {
+      .chart {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>茶马古道三大主线对比图</h2>
+    <div class="chart-box">
+      <div id="lengthChart" class="chart"></div>
+      <div id="complexityChart" class="chart"></div>
+    </div>
+  </div>
+
+  <script>
+    // 精确化数据（复杂度保留2位小数）
+    const data = [
+      { route: '川藏线', length: 2400, nodes: 5, terrain: 9.47 },  // 最复杂
+      { route: '滇藏线', length: 2300, nodes: 4, terrain: 7.35 },  // 中等
+      { route: '陕甘线', length: 2700, nodes: 4, terrain: 5.18 }   // 最简单
+    ];
+
+    const routeNames = data.map(d => d.route);
+    const lengths = data.map(d => d.length);
+    const nodes = data.map(d => d.nodes);
+    const terrains = data.map(d => d.terrain);
+
+    // 路线长度柱状图
+    const lengthChart = echarts.init(document.getElementById('lengthChart'));
+    lengthChart.setOption({
+      title: {
+        text: '各主线长度对比（公里）',
+        left: 'center',
+        textStyle: {
+          color: '#8b4513',
+          fontSize: 18
+        }
+      },
+      xAxis: {
+        type: 'category',
+        data: routeNames,
+        axisLabel: {
+          color: '#6b3e1e',
+          fontWeight: 'bold'
+        }
+      },
+      yAxis: {
+        type: 'value',
+        name: '长度（km）',
+        axisLabel: {
+          color: '#6b3e1e'
+        }
+      },
+      series: [{
+        data: lengths,
+        type: 'bar',
+        itemStyle: {
+          color: '#deb887'
+        },
+        label: {
+          show: true,
+          position: 'top',
+          formatter: '{c}km',
+          color: '#5e3f1b'
+        }
+      }]
+    });
+
+    // 节点数和地形复杂度对比图
+    const complexityChart = echarts.init(document.getElementById('complexityChart'));
+    complexityChart.setOption({
+      title: {
+        text: '主要节点数量与地形复杂度对比',
+        left: 'center',
+        textStyle: {
+          color: '#8b4513',
+          fontSize: 18
+        }
+      },
+      tooltip: { 
+        trigger: 'axis',
+        formatter: params => {
+          return `${params[0].name}<br/>
+                  节点数: ${params[0].value}<br/>
+                  地形复杂度: ${params[1].value.toFixed(2)}/10`;
+        }
+      },
+      legend: {
+        data: ['节点数', '地形复杂度'],
+        top: 25,
+        textStyle: { color: '#5e3f1b' }
+      },
+      xAxis: {
+        type: 'category',
+        data: routeNames,
+        axisLabel: { 
+          color: '#6b3e1e', 
+          fontWeight: 'bold' 
+        }
+      },
+      yAxis: {
+        type: 'value',
+        name: '数值',
+        axisLabel: { color: '#6b3e1e' },
+        max: 10
+      },
+      series: [
+        {
+          name: '节点数',
+          type: 'bar',
+          data: nodes,
+          itemStyle: {
+            color: '#a0522d'
+          },
+          label: {
+            show: true,
+            position: 'top',
+            color: '#3e2d16'
+          }
+        },
+        {
+          name: '地形复杂度',
+          type: 'bar',
+          data: terrains,
+          itemStyle: {
+            color: '#cd853f'
+          },
+          label: {
+            show: true,
+            position: 'top',
+            formatter: params => params.value.toFixed(2),
+            color: '#3e2d16'
+          }
+        }
+      ]
+    });
+
+    // 响应式调整
+    window.addEventListener('resize', function() {
+      lengthChart.resize();
+      complexityChart.resize();
+    });
+  </script>
+</body>
+</html>
